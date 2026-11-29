@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dead Capital AI Research</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d16;color:#edf4ff;font:15px system-ui;padding:16px}
+main{max-width:800px;margin:auto}
+h1{color:#37d6a0}
+.card{background:#101a29;border:1px solid #22334a;border-radius:14px;padding:16px;margin:16px 0}
+textarea{width:100%;min-height:110px;background:#0a1320;color:white;border:1px solid #2a3d55;border-radius:9px;padding:12px;font:inherit}
+button{background:#183d4b;color:white;border:1px solid #2d6d79;border-radius:9px;padding:12px 18px;font-weight:bold;margin-top:10px}
+button:disabled{opacity:.5}
+#answer{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
+.muted{color:#8da1ba;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>DEAD CAPITAL</h1>
+<p class="muted">AI FINANCIAL RESEARCH ASSISTANT</p>
+
+<div class="card">
+<h3>Ask Dead Capital</h3>
+<p class="muted">Investigate companies, markets, financial events and causal relationships.</p>
+<textarea id="question" maxlength="5000" placeholder="Example: How could rising crude oil prices affect India's economy and stock market?"></textarea>
+<button id="send" onclick="askAI()">Analyse question</button>
+</div>
+
+<div class="card">
+<h3>Research response</h3>
+<p id="status" class="muted">Waiting for your question...</p>
+<div id="answer"></div>
+</div>
+
+<p class="muted">Research and education only. AI can make mistakes. No live market feed is connected.</p>
+</main>
+
+<script>
+async function askAI(){
+ const input=document.getElementById("question");
+ const button=document.getElementById("send");
+ const status=document.getElementById("status");
+ const answer=document.getElementById("answer");
+ const question=input.value.trim();
+
+ if(question.length<2){
+  status.textContent="Please enter a question.";
+  return;
+ }
+
+ button.disabled=true;
+ status.textContent="Dead Capital is analysing...";
+ answer.textContent="";
+
+ try{
+  const response=await fetch("/api/ask",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({question})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error||"AI request failed.");
+  }
+
+  answer.textContent=data.answer;
+  status.textContent="Analysis complete.";
+ }catch(error){
+  status.textContent="Unable to complete analysis.";
+  answer.textContent=error.message;
+ }finally{
+  button.disabled=false;
+ }
+}
+</script>
+</body>
+</html>
